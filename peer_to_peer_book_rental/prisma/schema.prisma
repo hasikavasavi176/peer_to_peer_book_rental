@@ -1,0 +1,65 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id         String   @id @default(cuid())
+  rollNumber String   @unique // Important for Pragati college exclusivity
+  email      String   @unique
+  name       String
+  section    String
+  branch     String
+  phone      String
+  password   String
+  role       String   @default("STUDENT") // STUDENT or ADMIN
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  listings         BookListing[]
+  sentMessages     Message[] @relation("SentMessages")
+  receivedMessages Message[] @relation("ReceivedMessages")
+}
+
+model BookListing {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  condition   String
+  price       String
+  duration    String
+  photoUrl    String?
+  status      String   @default("AVAILABLE") // AVAILABLE, RENTED
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages    Message[]
+}
+
+model Message {
+  id          String   @id @default(cuid())
+  content     String
+  timestamp   DateTime @default(now())
+
+  senderId    String
+  sender      User     @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+
+  receiverId  String
+  receiver    User     @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  listingId   String
+  listing     BookListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+}
+
+model AppSetting {
+  id              String  @id @default("global")
+  logoUrl         String?
+  backgroundColor String  @default("#121212")
+  appTitle        String  @default("Pragati Peer Rentals")
+  accentColor     String  @default("#3b82f6")
+}
